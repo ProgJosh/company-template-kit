@@ -1,0 +1,45 @@
+---
+import { site } from '../site.config';
+import Logo from './Logo.astro';
+interface Props { cta?: boolean } // cta: false hides the closing call to action, as on the Contact page
+const { cta = true } = Astro.props;
+const { phone, email, address } = site.contact;
+const link = 'py-1.5 text-base leading-[normal] text-white no-underline hover:text-white hover:underline underline-offset-4';
+---
+<footer class="bg-brand text-white">
+  <div class="mx-auto max-w-[1440px] px-5 py-[72px] lg:px-14 lg:pt-[104px] lg:pb-10">
+    {cta && <div class="grid grid-cols-1 items-end gap-6 pb-[88px] lg:grid-cols-2 lg:gap-14">
+      <h2 class="m-0 text-closing leading-[1.02] tracking-[-0.035em]">{site.footer.heading}</h2>
+      <div class="flex max-w-[440px] flex-col items-start gap-[22px]">
+        <p class="m-0 text-lg leading-normal">{site.footer.body}</p>
+        <a
+          href={site.action.href}
+          class="flex h-14 items-center rounded-control bg-white px-7 text-[17px] font-semibold text-ink no-underline hover:text-ink"
+        >{site.action.label}</a>
+      </div>
+    </div>}
+
+    <div class="grid grid-cols-1 gap-6 border-t border-white/40 pt-10 lg:grid-cols-4 lg:gap-14">
+      <div class="flex items-start gap-3 leading-[normal]">
+        <Logo size={26} />
+        <span class="text-lg font-bold">{site.name}</span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h3 class="m-0 pb-1.5 text-[15px] leading-[normal] font-bold tracking-normal">Company</h3>
+        {[...site.nav].sort((a, b) => a.label.localeCompare(b.label)).map((item) => <a href={item.href} class={link}>{item.label}</a>)}
+      </div>
+      <div class="flex flex-col gap-1">
+        <h3 class="m-0 pb-1.5 text-[15px] leading-[normal] font-bold tracking-normal">Talk to us</h3>
+        <a href={site.action.href} class={link}>Contact</a>
+        <a href={`tel:${phone.replace(/\s/g, '')}`} class={link}>{phone}</a>
+        <a href={`mailto:${email}`} class={link}>{email}</a>
+      </div>
+      <div class="flex flex-col gap-2.5 text-base leading-normal">
+        <h3 class="m-0 text-[15px] font-bold tracking-normal">Head office</h3>
+        <address class="not-italic">{address}</address>
+      </div>
+    </div>
+
+    <p class="mt-14 mb-0 text-sm">© {new Date().getFullYear()} {site.name}. {site.footer.note}</p>
+  </div>
+</footer>

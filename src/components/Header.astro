@@ -1,0 +1,58 @@
+---
+import { site } from '../site.config';
+import Logo from './Logo.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+<header class="relative border-b border-line bg-white">
+  <div class="mx-auto flex h-[84px] max-w-[1440px] items-center justify-between gap-6 px-5 lg:px-14">
+    <a href="/" aria-label={`${site.name}, home`} class="flex items-center gap-3 text-ink no-underline hover:text-ink">
+      <Logo class="text-brand" />
+      <span class="text-xl font-bold tracking-[-0.02em]">{site.name}</span>
+    </a>
+
+    <button
+      type="button"
+      id="menu-button"
+      class="flex h-11 items-center rounded-control border border-ink bg-white px-4 text-base font-semibold lg:hidden"
+      aria-expanded="false"
+      aria-controls="site-nav"
+    >Menu</button>
+
+    <nav
+      id="site-nav"
+      aria-label="Main"
+      class="absolute inset-x-0 top-full z-10 hidden flex-col border-b border-line bg-white px-5 pb-6 data-open:flex lg:static lg:flex lg:flex-row lg:items-center lg:gap-9 lg:border-0 lg:p-0"
+    >
+      {site.nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+          class="border-b border-line py-4 text-base font-medium text-ink no-underline hover:text-mute lg:border-b-2 lg:border-transparent lg:py-3 lg:aria-[current=page]:border-brand"
+        >{item.label}</a>
+      ))}
+      <a
+        href={site.action.href}
+        class="mt-6 flex h-12 items-center justify-center rounded-control bg-brand px-[22px] text-base font-semibold text-white no-underline hover:text-white lg:mt-0"
+      >{site.action.label}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const button = document.getElementById('menu-button');
+  const nav = document.getElementById('site-nav');
+  if (button && nav) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      nav.toggleAttribute('data-open', open);
+    };
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+</script>

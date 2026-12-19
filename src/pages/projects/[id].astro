@@ -1,0 +1,115 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { getSortedProjects, projectHref } from '../../lib/projects';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async () => {
+  const projects = await getSortedProjects();
+  // "Next project" follows the Projects page order and wraps round to the first
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const hasStory = Boolean(project.body?.trim());
+
+const facts = [
+  ...(data.client ? [{ label: 'Client', value: data.client }] : []),
+  { label: 'Location', value: data.place },
+  { label: 'Floor area', value: data.size },
+  ...data.facts,
+];
+
+// Opening sentence as the page description, falling back to name and place
+const description = project.body?.trim().split(/\n\s*\n/)[0] || `${data.title}, ${data.place}`;
+const allProjects = site.nav.find((n) => n.href === '/projects')?.label ?? 'Projects';
+
+// Gallery in pairs: a narrower, shorter photo beside a wider, taller one. A single photo runs full width.
+const galleryLayout = (i: number) =>
+  data.gallery.length === 1
+    ? 'lg:col-span-12 lg:[&_img]:h-[600px]'
+    : i % 2 === 0
+      ? 'lg:col-span-5 lg:[&_img]:h-[600px]'
+      : 'lg:col-span-7 lg:[&_img]:h-[760px]';
+---
+<Base title={data.title} description={description}>
+  <Header />
+  <main>
+    <div class="mx-auto max-w-[1440px] px-5 pt-14 pb-10 lg:px-14">
+      <a href="/projects" class="inline-block py-2.5 text-base font-medium text-ink underline underline-offset-[5px] hover:text-mute">All {allProjects.toLowerCase()}</a>
+      <h1 class="m-0 mt-5 text-title leading-[1.02] tracking-[-0.04em] lg:leading-[.96]">{data.title}</h1>
+    </div>
+
+    <Image
+      src={data.cover}
+      alt={data.coverAlt}
+      widths={[800, 1440, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="block aspect-[4/3] h-auto w-full object-cover lg:aspect-auto lg:h-[780px]"
+      style={`object-position:${data.coverPosition}`}
+    />
+
+    <div class:list={[
+      'mx-auto max-w-[1440px] px-5 pt-[72px] lg:px-14 lg:pt-[88px]',
+      // With no gallery the next-project link brings its own space above it
+      data.gallery.length > 0 ? 'pb-[72px] lg:pb-[104px]' : 'pb-0',
+    ]}>
+      <div class:list={['grid grid-cols-1 gap-6', hasStory && 'lg:grid-cols-[7fr_5fr] lg:gap-24']}>
+        {hasStory && (
+          <div class="flex flex-col gap-7 [&>p]:m-0 [&>p]:max-w-[640px] [&>p]:text-lg [&>p]:leading-[1.65] [&>p]:text-mute [&>p:first-child]:max-w-none [&>p:first-child]:text-[34px] [&>p:first-child]:leading-[1.28] [&>p:first-child]:font-medium [&>p:first-child]:tracking-[-0.02em] [&>p:first-child]:text-ink [&>p:first-child]:[text-wrap:pretty]">
+            <Content />
+          </div>
+        )}
+        <dl class:list={['m-0 self-start text-[17px] leading-[normal]', !hasStory && 'lg:max-w-[640px]']}>
+          {facts.map((f) => (
+            <div class="grid grid-cols-[130px_1fr] gap-4 border-t border-line py-[18px]">
+              <dt class="text-mute">{f.label}</dt>
+              <dd class="m-0 font-medium">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    {data.gallery.length > 0 && (
+      <div class="mx-auto max-w-[1440px] px-5 lg:px-14">
+        <div class="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+          {data.gallery.map((photo, i) => (
+            <figure class:list={['m-0', galleryLayout(i)]}>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                widths={[600, 900, 1200]}
+                sizes="(min-width: 821px) 60vw, 100vw"
+                class="block aspect-[4/3] h-auto w-full object-cover lg:aspect-auto"
+              />
+              {photo.caption && <figcaption class="pt-3.5 text-base text-mute">{photo.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {next && (
+      <a
+        href={projectHref(next.id)}
+        class="group mx-auto block max-w-[1440px] px-5 py-[72px] text-ink no-underline lg:px-14 lg:pt-30 lg:pb-28"
+      >
+        <span class="block pb-3 text-lg text-mute">Next project</span>
+        <span class="block border-b-[3px] border-brand pb-6 text-[46px] leading-none font-semibold tracking-[-0.04em] group-hover:text-mute lg:text-[clamp(46px,5.6vw,80px)]">{next.data.title}</span>
+      </a>
+    )}
+  </main>
+  <Footer />
+</Base>

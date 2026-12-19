@@ -1,0 +1,21 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+interface Props { title?: string; description?: string }
+const { title, description = site.intro } = Astro.props;
+const favicon = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${site.logo.viewBox}"><path d="${site.logo.path}" fill="${site.brand}"/></svg>`,
+)}`;
+---
+<html lang="en" style={`--brand:${site.brand}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" />
+  </head>
+  <body><slot /></body>
+</html>

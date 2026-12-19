@@ -1,0 +1,220 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { HTMLAttributes } from 'astro/types';
+import { site } from '../site.config';
+
+const page = site.contactPage;
+const { phone, email, offices, hours } = site.contact;
+const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`;
+
+if (!site.formEndpoint) {
+  console.warn('[contact] site.formEndpoint is empty in src/site.config.ts, so the form cannot send yet.');
+}
+
+type Field = {
+  id: string;
+  label: string;
+  type: HTMLAttributes<'input'>['type'];
+  autocomplete?: string;
+  required?: boolean;
+  missing?: string; // error shown when a required field is left empty
+  placeholder?: string;
+  wide?: boolean;
+  inputmode?: 'numeric';
+  min?: number;
+};
+const fields: Field[] = [
+  { id: 'name', label: 'Your name', type: 'text', autocomplete: 'name', required: true, missing: 'Enter your name' },
+  { id: 'company', label: 'Company', type: 'text', autocomplete: 'organization' },
+  { id: 'email', label: 'Work email', type: 'email', autocomplete: 'email', required: true, missing: 'Enter your work email' },
+  { id: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel' },
+  { id: 'address', label: 'Site address', type: 'text', autocomplete: 'street-address', placeholder: page.addressPlaceholder, wide: true },
+  { id: 'area', label: 'Floor area in sqm', type: 'number', inputmode: 'numeric', min: 1 },
+  { id: 'completion', label: 'Target completion', type: 'month' },
+];
+
+const label = 'text-base leading-[normal] font-semibold';
+const control =
+  'w-full rounded-control border border-field bg-white px-4 text-[17px] text-ink placeholder:text-mute aria-invalid:border-alert';
+const error = 'm-0 text-[15px] font-semibold text-alert';
+---
+<Base title={page.headline} description={`${page.headline}. ${page.replyNote}`}>
+  <Header />
+  <main class="mx-auto max-w-[1440px] px-5 pt-[72px] pb-30 lg:px-14">
+    <h1 class="m-0 mb-16 max-w-[1000px] text-[46px] leading-[1.02] tracking-[-0.04em] lg:text-[88px] lg:leading-[.98]">{page.headline}</h1>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[7fr_4fr] lg:gap-30">
+      <div>
+        <form
+          action={site.formEndpoint || undefined}
+          method="post"
+          novalidate
+          data-contact-form
+          data-endpoint={site.formEndpoint}
+          class="flex flex-col gap-9"
+        >
+          <fieldset class="m-0 border-0 p-0">
+            <legend class="p-0 pb-3 text-base leading-[normal] font-semibold">{page.serviceLegend}</legend>
+            <div class="grid grid-cols-1 gap-2 lg:grid-cols-2">
+              {site.services.map((s) => (
+                <label class="block cursor-pointer">
+                  <input type="radio" name="service" value={s.title} class="peer sr-only" />
+                  <span class="flex min-h-16 items-center rounded-control border border-field bg-white px-[18px] text-lg font-semibold text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ink">{s.title}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {fields.map((f) => (
+              <div class:list={['flex flex-col gap-2', f.wide && 'lg:col-span-2']}>
+                <label for={f.id} class={label}>{f.label}</label>
+                <input
+                  id={f.id}
+                  name={f.id}
+                  type={f.type}
+                  autocomplete={f.autocomplete}
+                  required={f.required}
+                  data-missing={f.missing}
+                  placeholder={f.placeholder}
+                  inputmode={f.inputmode}
+                  min={f.min}
+                  step={f.type === 'number' ? 'any' : undefined}
+                  aria-describedby={`${f.id}-error`}
+                  class={`${control} h-[54px]`}
+                />
+                <p id={`${f.id}-error`} class={error} hidden></p>
+              </div>
+            ))}
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="message" class={label}>Anything we should know?</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              placeholder={page.messagePlaceholder}
+              class={`${control} resize-y py-3.5 leading-normal`}
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6">
+            <button
+              type="submit"
+              data-submit
+              class="h-14 cursor-pointer rounded-control border-0 bg-brand px-[30px] text-[17px] font-semibold text-white aria-disabled:cursor-wait aria-disabled:opacity-70"
+            >{page.submit}</button>
+            <span class="text-base text-mute" data-note>{page.replyNote}</span>
+            <span class="text-base text-mute" data-sending hidden>{page.sending}</span>
+          </div>
+
+          <!-- Failed: shown in place, with the person's input left as it was -->
+          <div role="alert" data-failed hidden class="border-l-[3px] border-alert pl-4 text-[17px] leading-normal">
+            <p class="m-0 font-semibold text-alert">{page.failed}</p>
+            <p class="m-0 mt-1">
+              <a href={tel(phone)} class="font-medium text-ink underline underline-offset-[5px] hover:text-mute">{phone}</a>
+              <span class="text-mute"> or </span>
+              <a href={`mailto:${email}`} class="font-medium text-ink underline underline-offset-[5px] hover:text-mute">{email}</a>
+            </p>
+          </div>
+        </form>
+
+        <!-- Sent: replaces the form -->
+        <div data-sent hidden tabindex="-1" class="border-t-[3px] border-ink pt-6 outline-none">
+          <h2 class="m-0 text-[34px] leading-[1.15] tracking-[-0.03em]">{page.sentHeading}</h2>
+          <p class="m-0 mt-4 max-w-[560px] text-lg leading-normal text-mute">{page.sent}</p>
+        </div>
+      </div>
+
+      <aside aria-labelledby="offices-title" class="flex flex-col pt-10 lg:pt-0">
+        <h2 id="offices-title" class="m-0 mb-5 text-[28px] leading-[normal] tracking-[-0.02em]">{page.officesHeading}</h2>
+        {offices.map((o) => (
+          <address class="flex flex-col gap-1.5 border-t border-line py-[22px] text-[17px] leading-normal not-italic">
+            <strong class="font-semibold">{o.name}</strong>
+            <span class="text-mute">{o.address}</span>
+            <a href={tel(o.phone)} class="self-start py-2 font-medium text-ink underline underline-offset-[5px] hover:text-mute">{o.phone}</a>
+          </address>
+        ))}
+        <p class="m-0 border-t border-line py-[22px] text-[17px] leading-normal text-mute">{hours}</p>
+      </aside>
+    </div>
+  </main>
+  <Footer cta={false} />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const note = form.querySelector<HTMLElement>('[data-note]')!;
+    const sending = form.querySelector<HTMLElement>('[data-sending]')!;
+    const failed = form.querySelector<HTMLElement>('[data-failed]')!;
+    const sent = document.querySelector<HTMLElement>('[data-sent]')!;
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('input[aria-describedby]')];
+
+    const message = (input: HTMLInputElement) => {
+      const v = input.validity;
+      if (v.valueMissing) return input.dataset.missing ?? input.validationMessage;
+      if (v.typeMismatch && input.type === 'email') return 'Enter an email address like name@company.com';
+      if (v.badInput || v.rangeUnderflow) return 'Enter the floor area as a number, like 1200';
+      return input.validationMessage;
+    };
+
+    const showError = (input: HTMLInputElement) => {
+      const el = document.getElementById(`${input.id}-error`)!;
+      const ok = input.checkValidity();
+      if (ok) input.removeAttribute('aria-invalid');
+      else input.setAttribute('aria-invalid', 'true');
+      el.textContent = ok ? '' : message(input);
+      el.hidden = ok;
+      return ok;
+    };
+
+    // Once a field has shown an error, re-check it as the person types
+    for (const input of inputs) {
+      input.addEventListener('input', () => input.hasAttribute('aria-invalid') && showError(input));
+    }
+
+    let busy = false;
+    const setState = (state: 'idle' | 'sending' | 'failed') => {
+      // aria-disabled, not disabled, so keyboard focus stays on the button while sending
+      busy = state === 'sending';
+      if (busy) submit.setAttribute('aria-disabled', 'true');
+      else submit.removeAttribute('aria-disabled');
+      note.hidden = state === 'sending';
+      sending.hidden = state !== 'sending';
+      failed.hidden = state !== 'failed';
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const invalid = inputs.filter((input) => !showError(input));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      setState('sending');
+      try {
+        const endpoint = form.dataset.endpoint;
+        if (!endpoint) throw new Error('No form endpoint set in site.config.ts');
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`Form service answered ${response.status}`);
+        form.hidden = true;
+        sent.hidden = false;
+        sent.focus();
+      } catch (err) {
+        console.error(err);
+        setState('failed');
+      }
+    });
+  }
+</script>

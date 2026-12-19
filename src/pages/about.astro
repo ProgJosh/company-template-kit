@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site.config';
+
+const { about } = site;
+const title = site.nav.find((n) => n.href === '/about')?.label ?? 'About';
+const photo = await getEntry('projects', about.photo.project);
+
+const columns = [
+  { label: 'Name', width: 'w-[28%]' },
+  { label: 'Role', width: 'w-[32%]' },
+  { label: 'Licence', width: 'w-[28%]' },
+  { label: 'Joined', width: 'w-[12%]' },
+];
+---
+<Base title={title} description={about.headline}>
+  <Header />
+  <main>
+    <div class="mx-auto max-w-[1440px] px-5 pt-[72px] pb-16 lg:px-14">
+      <h1 class="m-0 max-w-[1240px] text-[46px] leading-[1.02] tracking-[-0.04em] lg:text-[88px] lg:leading-[.98]">{about.headline}</h1>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[8fr_4fr] lg:gap-2">
+      {photo && (
+        <Image
+          src={photo.data.cover}
+          alt={`${photo.data.title}: ${photo.data.coverAlt}`}
+          widths={[800, 1200, 1500]}
+          sizes="(min-width: 821px) 67vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="block aspect-[4/3] h-auto w-full object-cover lg:aspect-auto lg:h-[720px]"
+          style={`object-position:${about.photo.position}`}
+        />
+      )}
+      <!-- The one place the brand color is used as a surface: the founder's quote -->
+      <figure class="m-0 flex flex-col justify-between gap-14 bg-brand px-12 pt-12 pb-11 text-white">
+        <blockquote class="m-0">
+          <p class="m-0 text-[30px] leading-[1.25] font-medium tracking-[-0.02em] [text-wrap:pretty]">“{about.quote.text}”</p>
+        </blockquote>
+        <figcaption class="text-[17px] leading-[1.45]">
+          <strong class="block font-semibold">{about.quote.name}</strong>{about.quote.role}
+        </figcaption>
+      </figure>
+    </div>
+
+    <section aria-labelledby="steps-title" class="mx-auto max-w-[1440px] px-5 py-[72px] lg:px-14 lg:py-28">
+      <h2 id="steps-title" class="m-0 mb-12 text-section leading-[1.05] tracking-[-0.035em]">{about.stepsHeading}</h2>
+      <ol class="m-0 grid list-none grid-cols-1 gap-6 p-0 lg:grid-cols-4">
+        {about.steps.map((step, i) => (
+          <li class="flex flex-col gap-3 border-t-[3px] border-ink pt-5">
+            <span class="flex justify-between text-[28px] leading-[normal] font-semibold tracking-[-0.02em]">
+              <span>{step.title}</span>
+              <span class="font-normal text-mute" aria-hidden="true">{i + 1}</span>
+            </span>
+            <span class="text-[17px] leading-[1.55] text-mute">{step.text}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="people-title" class="bg-tint">
+      <div class="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-5 py-[72px] lg:grid-cols-[4fr_8fr] lg:gap-12 lg:px-14 lg:pt-[104px] lg:pb-28">
+        <h2 id="people-title" class="m-0 text-minor leading-[1.08] tracking-[-0.03em] [text-wrap:wrap]">{about.peopleHeading}</h2>
+        <!-- Scrolls sideways on phones; focusable so it can be scrolled by keyboard -->
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="people-title">
+          <table class="w-full min-w-[620px] border-separate border-spacing-0 text-left text-[17px] leading-[normal]">
+            <thead>
+              <tr>
+                {columns.map((c) => (
+                  <th scope="col" class={`${c.width} border-b border-ink pr-4 pb-3.5 text-[15px] font-semibold text-mute`}>{c.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {about.people.map((person) => (
+                <tr>
+                  <th scope="row" class="border-b border-[#C6CCD5] py-5 pr-4 text-xl font-semibold">{person.name}</th>
+                  <td class="border-b border-[#C6CCD5] py-5 pr-4 text-mute">{person.role}</td>
+                  <td class="border-b border-[#C6CCD5] py-5 pr-4 text-mute">{person.licence}</td>
+                  <td class="border-b border-[#C6CCD5] py-5 pr-4 text-mute">{person.joined}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="history-title" class="mx-auto max-w-[1440px] px-5 py-[72px] lg:px-14 lg:pt-[104px] lg:pb-30">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_8fr] lg:gap-12">
+        <h2 id="history-title" class="m-0 text-minor leading-[1.08] tracking-[-0.03em] [text-wrap:wrap]">{about.historyHeading}</h2>
+        <ol class="m-0 list-none p-0">
+          {about.history.map((item) => (
+            <li class="grid grid-cols-[120px_1fr] items-baseline gap-6 border-t border-line py-[22px]">
+              <span class="text-2xl leading-[normal] font-semibold tracking-[-0.02em]">{item.year}</span>
+              <span class="text-[19px] leading-normal text-mute">{item.text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

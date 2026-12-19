@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: var(--brand); /* set from src/site.config.ts in Base.astro */
+  --color-ink: #14181F;
+  --color-mute: #565E6B;
+  --color-line: #D8DCE2;
+  --color-tint: #F1F3F6;
+  --color-field: #7C8594;
+  --color-alert: #B42318; /* form errors only; 6.5:1 on white */
+  --font-sans: "Schibsted Grotesk", Helvetica, Arial, sans-serif;
+  --radius-control: 3px;
+
+  /* Headline sizes that scale with the window: phone size at 390, design size at 1440 */
+  --text-home: clamp(46px, calc(7.4vw - 10px), 96px); /* keeps a ~35 character headline on two lines beside the intro */
+  --text-title: clamp(46px, 7.2vw, 104px); /* project name on its own page; names run long */
+  --text-section: clamp(34px, calc(2.6vw + 19px), 56px);
+  --text-feature: clamp(34px, calc(1.6vw + 25px), 48px);
+  --text-minor: clamp(34px, calc(1vw + 26px), 40px);
+  --text-closing: clamp(34px, calc(3.9vw + 12px), 68px);
+
+  /* One breakpoint: phone styles first, lg: from 821px up */
+  --breakpoint-*: initial;
+  --breakpoint-lg: 821px;
+}
+
+/* In the base layer so utilities such as tracking-* and leading-* can override them */
+@layer base {
+  body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.035em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+}
