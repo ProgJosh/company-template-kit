@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProjectStrip from '../components/ProjectStrip.astro';
+import { formatDate, getSortedNews, newsHref } from '../lib/news';
 import { site } from '../site.config';
 
 const { home } = site;
@@ -19,8 +20,7 @@ const bandProject = await getEntry('projects', home.band.project);
 // Uneven 12-column grid: 7/5, then 5/7, repeating
 const span = (i: number) => (i % 4 === 0 || i % 4 === 3 ? 'lg:col-span-7' : 'lg:col-span-5');
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const news = await getSortedNews();
 ---
 <Base>
   <Header />
@@ -92,15 +92,18 @@ const formatDate = (iso: string) =>
       </div>
     </section>
 
-    {site.news.length > 0 && (
-      <section class="mx-auto max-w-[1440px] px-5 py-[72px] lg:px-14 lg:pt-28 lg:pb-30">
+    {news.length > 0 && (
+      <section id="news" class="mx-auto max-w-[1440px] px-5 py-[72px] lg:px-14 lg:pt-28 lg:pb-30">
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_8fr] lg:gap-12">
           <h2 class="m-0 text-minor leading-[1.08] tracking-[-0.03em]">{home.newsHeading}</h2>
           <div>
-            {site.news.map((n) => (
-              <article class="grid grid-cols-1 gap-6 border-t border-line py-[26px] lg:grid-cols-[160px_1fr]">
-                <time datetime={n.date} class="pt-1 text-base leading-[normal] text-mute">{formatDate(n.date)}</time>
-                <h3 class="m-0 text-2xl leading-[1.3] tracking-[-0.015em] [text-wrap:pretty]">{n.title}</h3>
+            {news.map(({ id, data }) => (
+              <article class="group relative grid grid-cols-1 gap-6 border-t border-line py-[26px] lg:grid-cols-[160px_1fr]">
+                <time datetime={data.date.toISOString().slice(0, 10)} class="pt-1 text-base leading-[normal] text-mute">{formatDate(data.date)}</time>
+                <h3 class="m-0 text-2xl leading-[1.3] tracking-[-0.015em] [text-wrap:pretty]">
+                  {/* after: stretches the link over the whole row */}
+                  <a href={newsHref(id)} class="text-ink underline decoration-line decoration-1 underline-offset-[6px] after:absolute after:inset-0 group-hover:decoration-ink">{data.title}</a>
+                </h3>
               </article>
             ))}
           </div>

@@ -159,12 +159,6 @@ export const site = {
     newsHeading: 'Latest news',
   },
 
-  news: [
-    { date: '2026-12-04', title: 'Second phase of Norte Distribution Centre breaks ground in Clark' },
-    { date: '2026-11-18', title: 'Why we now publish the maintenance cost of every design option' },
-    { date: '2026-10-02', title: 'Aranda takes over facilities at three Iloilo civic buildings' },
-  ],
-
   footer: {
     heading: 'Tell us what you need built, moved or kept running.',
     body: 'Send the address, the floor area and your target date. An estimator replies within two working days.',

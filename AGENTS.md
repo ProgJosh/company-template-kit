@@ -1,6 +1,6 @@
 # Company website template
 
-A clean corporate site that gets rebranded for each client. Pages: home, services, projects, project detail, about, contact.
+A clean corporate site that gets rebranded for each client. Pages: home, services, projects, project detail, about, contact, news story.
 
 ## Stack
 TypeScript, Astro 7, Tailwind 4. Fully static, no database, no framework JavaScript. Hosted as static files on Cloudflare.

@@ -18,7 +18,7 @@ If something is missing, leave `[NEEDED: opening hours]` in the content. Never i
 1. Edit `src/site.config.ts`.
 2. Check the brand color against white. Below 4.5:1, darken it until it passes and tell the user the new hex.
 3. Replace the logo in the header and footer.
-4. Replace `src/content/projects/*.md` and the photos. Photos at least 2000px wide, landscape.
+4. Replace `src/content/projects/*.md` and the photos. Photos at least 2000px wide, landscape. Replace `src/content/news/*.md` with the client's news, or delete them to hide the section.
 5. Rename "Projects" if it does not fit: Branches for clinics, Network for logistics, Customers for software. Change the nav label, the page title and the route together.
 6. Rewrite headlines. Pattern: what they do, for whom, in under eight words, ending in a full stop. No "solutions", "excellence" or "welcome to".
 7. Delete sections the client has no material for. A shorter page beats filler.

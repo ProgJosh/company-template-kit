@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { formatDate, getSortedNews } from '../../lib/news';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async () =>
+  (await getSortedNews()).map((story) => ({ params: { id: story.id }, props: { story } }))) satisfies GetStaticPaths;
+
+const { story } = Astro.props;
+const { data } = story;
+const { Content } = await render(story);
+
+// Opening paragraph as the page description
+const description = story.body?.trim().split(/\n\s*\n/)[0] || data.title;
+---
+<Base title={data.title} description={description}>
+  <Header />
+  <main>
+    <article class="mx-auto max-w-[1440px] px-5 pt-14 pb-[72px] lg:px-14 lg:pb-[104px]">
+      <a href="/#news" class="inline-block py-2.5 text-base font-medium text-ink underline underline-offset-[5px] hover:text-mute">{site.home.newsHeading}</a>
+      <h1 class="m-0 mt-5 max-w-[900px] text-section leading-[1.08] tracking-[-0.035em]">{data.title}</h1>
+      <p class="mt-5 mb-0 text-base text-mute"><time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time></p>
+      <div class="mt-10 flex max-w-[640px] flex-col gap-7 border-t border-line pt-10 [&>p]:m-0 [&>p]:text-lg [&>p]:leading-[1.65] [&>p]:text-mute [&>p:first-child]:text-[24px] [&>p:first-child]:leading-[1.4] [&>p:first-child]:font-medium [&>p:first-child]:text-ink">
+        <Content />
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Base>
