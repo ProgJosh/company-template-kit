@@ -1,0 +1,9 @@
+{
+  // Static site served from Cloudflare's edge. `npm run deploy` builds and publishes it.
+  // Change "name" for each client. Put CLOUDFLARE_ACCOUNT_ID in .env if your login has several accounts.
+  "name": "company-template-kit",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist"
+  }
+}

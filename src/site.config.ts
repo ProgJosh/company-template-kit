@@ -1,7 +1,7 @@
 // Everything that changes from client to client lives here and in src/content.
 export const site = {
   name: 'Aranda Group',
-  url: 'https://company.example',
+  url: 'https://company-template-kit.joshua27emmanuel30.workers.dev',
   brand: '#1A3FD0', // must reach 4.5:1 contrast against white
   // Logo mark, drawn in the brand color in the header and in white in the footer
   logo: { viewBox: '0 0 30 30', path: 'M0 30V0h30v30H19V15a4 4 0 0 0-8 0v15z' },
